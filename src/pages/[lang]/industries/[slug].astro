@@ -7,25 +7,46 @@ import { languages } from '../../../content';
 import { industries, industryText } from '../../../industries';
 
 export function getStaticPaths() {
-  return languages.flatMap(lang => industries.map(industry => ({
-    params: { lang, slug: industry.slug },
-    props: { lang, industry },
-  })));
+  return industries.flatMap(industry => {
+    const { detail, slug } = industry;
+    if (!detail) return [];
+
+    return languages.map(lang => ({
+      params: { lang, slug },
+      props: { lang, slug, summary: industry[lang], content: detail[lang] },
+    }));
+  });
 }
 
-const { lang, industry } = Astro.props;
-const content = industry[lang];
+const { lang, slug, summary, content } = Astro.props;
+const title = content.title ?? summary.name;
 const labels = industryText[lang];
 ---
-<Base lang={lang} title={content.name} description={content.description} path={`industries/${industry.slug}/`}>
+<Base lang={lang} title={title} description={summary.description} path={`industries/${slug}/`}>
   <section class="section dark detail">
     <div class="wrap">
-      <a href={`/${lang}/#industries`} class="back">← {labels.back}</a>
-      <p class="eyebrow">{content.name}</p>
+      <a href={`/${lang}/industries/`} class="back">← {labels.back}</a>
+      <p class="eyebrow">{title}</p>
       <h1>{content.headline}</h1>
-      <p class="lead">{content.description}</p>
+      <p class="lead">{summary.description}</p>
     </div>
   </section>
+
+  {content.focusAreas && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><h2>{labels.focusAreas}</h2></div>
+        <ul class="cards focus-areas" role="list">
+          {content.focusAreas.map(area => (
+            <li>
+              <h3>{area.title}</h3>
+              <p>{area.description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 
   <section class="section">
     <div class="wrap studio">
@@ -53,5 +74,19 @@ const labels = industryText[lang];
   </section>
 
   <Approach lang={lang} descriptions={content.steps} />
-  <ConsultationCta lang={lang} description={content.consultation} industry={industry.slug} />
+  <ConsultationCta lang={lang} description={content.consultation} industry={slug} />
 </Base>
+
+<style>
+  .focus-areas li {
+    border-block-start: 1px solid var(--line);
+    padding-block-start: 16px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .focus-areas p {
+    color: var(--muted);
+    margin-block-start: 8px;
+  }
+</style>

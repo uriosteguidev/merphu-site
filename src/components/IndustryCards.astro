@@ -1,0 +1,58 @@
+---
+import type { Lang } from '../content';
+import { industries, industryText } from '../industries';
+
+interface Props {
+  lang: Lang;
+  heading?: 'h2' | 'h3';
+}
+
+const { lang, heading: Heading = 'h3' } = Astro.props;
+const labels = industryText[lang];
+---
+<div class="industry-cards">
+  {industries.map(industry => {
+    const { name, description } = industry[lang];
+    const href = industry.detail
+      ? `/${lang}/industries/${industry.slug}/`
+      : `/${lang}/consultation/?${new URLSearchParams({ industry: industry.slug })}`;
+
+    return (
+      <a class="service-card" href={href}>
+        <Heading class="industry-name">{name}</Heading>
+        <p>{description}</p>
+        <span class="more">
+          {industry.detail ? labels.explore : labels.discuss} <span aria-hidden="true">↗</span>
+        </span>
+      </a>
+    );
+  })}
+</div>
+
+<style>
+  .industry-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .industry-cards .service-card {
+    min-height: auto;
+  }
+
+  .industry-name {
+    font-size: 1.3rem;
+  }
+
+  @media (max-width: 900px) {
+    .industry-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 540px) {
+    .industry-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

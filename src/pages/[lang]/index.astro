@@ -3,9 +3,10 @@ import Base from '../../layouts/Base.astro';
 import Approach from '../../components/Approach.astro';
 import ConsultationCta from '../../components/ConsultationCta.astro';
 import ServiceCards from '../../components/ServiceCards.astro';
+import IndustryCards from '../../components/IndustryCards.astro';
 import { languages, text, type Lang } from '../../content';
 import { company } from '../../company';
-import { industries, industryText } from '../../industries';
+import { industryText } from '../../industries';
 
 export function getStaticPaths() {
   return languages.map(lang => ({ params: { lang } }));
@@ -35,15 +36,10 @@ const labels = industryText[lang];
         <h2>{labels.heading}</h2>
         <p>{labels.intro}</p>
       </div>
-      <div class="industry-cards">
-        {industries.map(industry => (
-          <a class="service-card" href={`/${lang}/industries/${industry.slug}/`}>
-            <h3>{industry[lang].name}</h3>
-            <p>{industry[lang].description}</p>
-            <span class="more" aria-hidden="true">↗</span>
-          </a>
-        ))}
-      </div>
+      <IndustryCards lang={lang} />
+      <a class="more mt-4 inline-block" href={`/${lang}/industries/`}>
+        {labels.directory} <span aria-hidden="true">↗</span>
+      </a>
     </div>
   </section>
 
@@ -66,21 +62,5 @@ const labels = industryText[lang];
 <style>
   #industries {
     padding-block-start: 0;
-  }
-
-  .industry-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
-  }
-
-  .industry-cards .service-card {
-    min-height: auto;
-  }
-
-  @media (max-width: 540px) {
-    .industry-cards {
-      grid-template-columns: 1fr;
-    }
   }
 </style>

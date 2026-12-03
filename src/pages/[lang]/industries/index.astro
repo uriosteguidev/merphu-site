@@ -1,0 +1,28 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ConsultationCta from '../../../components/ConsultationCta.astro';
+import IndustryCards from '../../../components/IndustryCards.astro';
+import { languages } from '../../../content';
+import { industryText } from '../../../industries';
+
+export function getStaticPaths() {
+  return languages.map(lang => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props;
+const labels = industryText[lang];
+---
+<Base lang={lang} title={labels.heading} description={labels.intro} path="industries/">
+  <section class="section dark detail">
+    <div class="wrap">
+      <h1>{labels.heading}</h1>
+      <p class="lead">{labels.intro}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <IndustryCards lang={lang} heading="h2" />
+    </div>
+  </section>
+  <ConsultationCta lang={lang} />
+</Base>
