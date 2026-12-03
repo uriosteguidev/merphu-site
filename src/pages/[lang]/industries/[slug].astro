@@ -1,0 +1,57 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Approach from '../../../components/Approach.astro';
+import ConsultationCta from '../../../components/ConsultationCta.astro';
+import ServiceCards from '../../../components/ServiceCards.astro';
+import { languages } from '../../../content';
+import { industries, industryText } from '../../../industries';
+
+export function getStaticPaths() {
+  return languages.flatMap(lang => industries.map(industry => ({
+    params: { lang, slug: industry.slug },
+    props: { lang, industry },
+  })));
+}
+
+const { lang, industry } = Astro.props;
+const content = industry[lang];
+const labels = industryText[lang];
+---
+<Base lang={lang} title={content.name} description={content.description} path={`industries/${industry.slug}/`}>
+  <section class="section dark detail">
+    <div class="wrap">
+      <a href={`/${lang}/#industries`} class="back">← {labels.back}</a>
+      <p class="eyebrow">{content.name}</p>
+      <h1>{content.headline}</h1>
+      <p class="lead">{content.description}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap studio">
+      <h2>{labels.challenges}</h2>
+      <ul>
+        {content.challenges.map(challenge => <li class="bullet">{challenge}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>{labels.solutions}</h2></div>
+      <ServiceCards lang={lang} solutions={content.solutions} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap studio">
+      <h2>{labels.benefits}</h2>
+      <ul>
+        {content.benefits.map(benefit => <li class="bullet">{benefit}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <Approach lang={lang} descriptions={content.steps} />
+  <ConsultationCta lang={lang} description={content.consultation} industry={industry.slug} />
+</Base>

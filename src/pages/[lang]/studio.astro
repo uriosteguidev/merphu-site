@@ -1,0 +1,114 @@
+---
+import Approach from '../../components/Approach.astro';
+import ConsultationCta from '../../components/ConsultationCta.astro';
+import { company, technologies, type TechnologyCategory } from '../../company';
+import { languages } from '../../content';
+import Base from '../../layouts/Base.astro';
+
+export function getStaticPaths() {
+  return languages.map(lang => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props;
+const studio = company[lang];
+const technologyCategories = Object.keys(technologies) as TechnologyCategory[];
+---
+<Base lang={lang} title={studio.pageTitle} description={studio.overview} path="studio/">
+  <section class="section dark detail">
+    <div class="wrap">
+      <p class="eyebrow">{studio.positioning}</p>
+      <h1>{studio.pageTitle}</h1>
+      <p class="lead">{studio.overview}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap studio-principles">
+      {[studio.purpose, studio.philosophy, studio.value].map(({ title, description }) => (
+        <div class="studio">
+          <h2>{title}</h2>
+          <p class="lead">{description}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Approach lang={lang} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>{studio.collaboration.title}</h2></div>
+      <div class="cards">
+        {studio.collaboration.models.map(model => (
+          <article class="studio-panel">
+            <h3>{model.name}</h3>
+            <p>{model.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section ecosystem">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{studio.ecosystem.title}</h2>
+        <p>{studio.ecosystem.intro}</p>
+      </div>
+      <div class="cards">
+        {technologyCategories.map(category => (
+          <article class="studio-panel">
+            <h3>{studio.ecosystem.categories[category]}</h3>
+            <ul class="technology-list" role="list">
+              {technologies[category].map(tool => <li>{tool}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ConsultationCta lang={lang} />
+</Base>
+
+<style>
+  .studio-principles {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .studio-panel {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
+    padding: clamp(16px, 2vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: #fff;
+    overflow-wrap: anywhere;
+  }
+
+  .studio-panel p {
+    color: var(--muted);
+    font-size: .95rem;
+  }
+
+  .ecosystem {
+    padding-block-start: 0;
+  }
+
+  .technology-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .technology-list li {
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: var(--white);
+    color: var(--ink);
+    font-size: .875rem;
+  }
+</style>

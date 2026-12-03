@@ -1,0 +1,74 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import '../styles/global.css';
+import { languages, text, type Lang } from '../content';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path?: string;
+}
+
+const { lang, title, description, path = '' } = Astro.props;
+const t = text[lang];
+const other = lang === 'es' ? 'en' : 'es';
+const root = `/${lang}/`;
+const canonical = new URL(`${root}${path}`, Astro.site);
+const navPaths = {
+  services: '#services',
+  industries: '#industries',
+  studio: 'studio/',
+  approach: '#approach',
+} as const;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | MERPHU</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+    {languages.map(language => (
+      <link rel="alternate" hreflang={language} href={new URL(`/${language}/${path}`, Astro.site)} />
+    ))}
+    <meta property="og:title" content={`${title} | MERPHU`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
+    <header class="header">
+      <div class="wrap nav">
+        <a class="brand" href={root} aria-label="MERPHU">
+          <img src="/brand/isotipo-color.svg" alt="" width="37" height="37" />
+          <span>MERPHU</span>
+        </a>
+        <nav aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
+          {(Object.keys(navPaths) as Array<keyof typeof navPaths>).map(section => (
+            <a href={`${root}${navPaths[section]}`} aria-current={path === navPaths[section] ? 'page' : undefined}>
+              {t.nav[section]}
+            </a>
+          ))}
+        </nav>
+        <a class="language" href={`/${other}/${path}`} hreflang={other} lang={other} aria-label={other === 'en' ? 'English' : 'Español'}>
+          {other.toUpperCase()}
+        </a>
+        <a class="button small" href={`${root}consultation/`}>{t.cta} <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer>
+      <div class="wrap foot">
+        <a class="brand" href={root}><img src="/brand/isotipo-color.svg" alt="" width="34" height="34" /> MERPHU</a>
+        <p>Software &amp; Cloud Solutions · {t.footer}</p>
+        <a href={`${root}consultation/`}>{t.cta} <span aria-hidden="true">↗</span></a>
+        <small>© {new Date().getFullYear()} MERPHU</small>
+      </div>
+    </footer>
+  </body>
+</html>

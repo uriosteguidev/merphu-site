@@ -1,0 +1,26 @@
+---
+import { text, type Lang } from '../content';
+
+interface Props {
+  lang: Lang;
+  descriptions?: readonly [string, string, string, string];
+}
+
+const { lang, descriptions } = Astro.props;
+const t = text[lang];
+---
+<section id="approach" class="section dark" aria-labelledby="approach-title">
+  <div class="wrap">
+    <p class="eyebrow">{t.approach}</p>
+    <h2 id="approach-title">{t.approachTitle}</h2>
+    <ol class="steps" role="list">
+      {t.steps.map(([title, description], index) => (
+        <li>
+          <span class="step-no" aria-hidden="true">0{index + 1}</span>
+          <h3>{title}</h3>
+          <p>{descriptions?.[index] ?? description}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import Approach from '../../components/Approach.astro';
+import ConsultationCta from '../../components/ConsultationCta.astro';
+import ServiceCards from '../../components/ServiceCards.astro';
+import { languages, text, type Lang } from '../../content';
+import { company } from '../../company';
+import { industries, industryText } from '../../industries';
+
+export function getStaticPaths() {
+  return languages.map(lang => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = text[lang];
+const studio = company[lang];
+const labels = industryText[lang];
+---
+<Base lang={lang} title={`${t.hero} ${t.accent}`} description={studio.overview}>
+  <section class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">{studio.positioning.toLocaleUpperCase(lang)}</p><h1>{t.hero}<br/><em>{t.accent}</em></h1><p class="lead">{studio.overview}</p><div class="actions"><a class="button" href={`/${lang}/consultation/`}>{t.cta} ↗</a><a class="button outline" href="#services">{t.explore}</a></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 500 440" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#60A5FA"/><stop offset="1" stop-color="#1556b5"/></linearGradient><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#739dc8" stroke-opacity=".19"/></pattern></defs><rect width="500" height="440" fill="url(#grid)"/><g transform="translate(35 24)"><path d="M40 255 210 155 390 260 220 360Z" fill="#081e32" stroke="#285378"/><path d="M40 205 210 105 390 210 220 310Z" fill="#102a43" stroke="#3b82f6"/><path d="M40 205 210 105 390 210 220 310Z M40 205v50m180 55v50m170-150v50" fill="none" stroke="#72a8eb" stroke-opacity=".7"/><path d="M100 155 210 90 330 160 220 225Z" fill="url(#g)"/><path d="M100 155v60l120 70v-60Z" fill="#195ab1"/><path d="M220 225v60l110-65v-60Z" fill="#0d3b72"/><path d="M160 120 210 90 275 127 225 157Z" fill="#92c8ff"/><path d="M160 120v45l65 37v-45Z" fill="#3b82f6"/><path d="M225 157v45l50-30v-45Z" fill="#164e92"/><g stroke="#65baff" fill="none" stroke-width="2"><path d="M40 205H5V90H85"/><path d="M390 210h40V65h-85"/><path d="M220 360v30h115"/></g><g fill="#60a5fa"><circle cx="85" cy="90" r="5"/><circle cx="345" cy="65" r="5"/><circle cx="335" cy="390" r="5"/></g></g></svg></div></div></section>
+  <section id="services" class="section">
+    <div class="wrap">
+      <p class="eyebrow">{t.cap}</p>
+      <div class="section-head">
+        <h2>{t.capTitle}</h2>
+        <p>{t.capDesc}</p>
+      </div>
+      <ServiceCards lang={lang} />
+    </div>
+  </section>
+
+  <section id="industries" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{labels.heading}</h2>
+        <p>{labels.intro}</p>
+      </div>
+      <div class="industry-cards">
+        {industries.map(industry => (
+          <a class="service-card" href={`/${lang}/industries/${industry.slug}/`}>
+            <h3>{industry[lang].name}</h3>
+            <p>{industry[lang].description}</p>
+            <span class="more" aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Approach lang={lang} />
+  <section id="studio" class="section">
+    <div class="wrap studio">
+      <div>
+        <p class="eyebrow">{t.studio}</p>
+        <h2>{studio.value.title}</h2>
+      </div>
+      <div>
+        <p class="lead">{studio.value.description}</p>
+        <a class="more mt-4 inline-block" href={`/${lang}/studio/`}>{t.studioLink} <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+  <ConsultationCta lang={lang} />
+</Base>
+
+<style>
+  #industries {
+    padding-block-start: 0;
+  }
+
+  .industry-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .industry-cards .service-card {
+    min-height: auto;
+  }
+
+  @media (max-width: 540px) {
+    .industry-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

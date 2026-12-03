@@ -1,0 +1,22 @@
+---
+import { text, type Lang } from '../content';
+
+interface Props {
+  lang: Lang;
+  description?: string;
+  industry?: string;
+}
+
+const { lang, description, industry } = Astro.props;
+const t = text[lang];
+const query = industry ? `?${new URLSearchParams({ industry })}` : '';
+---
+<section class="section cta">
+  <div class="wrap section-head">
+    <div>
+      <h2>{t.contactTitle}</h2>
+      <p>{description ?? t.contactBody}</p>
+    </div>
+    <a class="button" href={`/${lang}/consultation/${query}`}>{t.cta} <span aria-hidden="true">↗</span></a>
+  </div>
+</section>

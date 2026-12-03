@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://merphu.com.mx/sitemap.xml

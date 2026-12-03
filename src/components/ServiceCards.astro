@@ -1,0 +1,22 @@
+---
+import { services, text, type Lang, type ServiceSlug } from '../content';
+
+interface Props {
+  lang: Lang;
+  solutions?: Record<ServiceSlug, string>;
+}
+
+const { lang, solutions } = Astro.props;
+const icons = ['⌘', '◇', '☁', '⌗'];
+---
+<div class="cards">
+  {services.map((service, index) => (
+    <a class="service-card" href={`/${lang}/services/${service.slug}/`}>
+      <span class="number">0{index + 1} /</span>
+      <span class="service-icon" aria-hidden="true">{icons[index]}</span>
+      <h3>{service[lang][0]}</h3>
+      <p>{solutions?.[service.slug] ?? service[lang][1]}</p>
+      <span class="more">{text[lang].detail} ↗</span>
+    </a>
+  ))}
+</div>

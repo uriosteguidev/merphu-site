@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import { languages, services, text, type Lang } from '../../content';
+import { industries, industryText } from '../../industries';
+
+export function getStaticPaths() {
+  return languages.map(lang => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = text[lang];
+const labels = industryText[lang];
+const booking = import.meta.env.PUBLIC_BOOKING_URL;
+const email = import.meta.env.PUBLIC_CONTACT_EMAIL;
+---
+<Base lang={lang} title={t.cta} description={t.consultBody} path="consultation/">
+  <section class="section dark detail">
+    <div class="wrap">
+      <p class="eyebrow">MERPHU / {t.cta}</p>
+      <h1>{t.consultTitle}</h1>
+      <p class="lead">{t.consultBody}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap consult-grid">
+      <div>
+        <h2>{t.agenda}</h2>
+        <p>{booking ? (lang === 'es' ? 'Selecciona un horario disponible.' : 'Choose an available time.') : t.duration}</p>
+        {booking && <a class="button" href={booking}>{t.cta} ↗</a>}
+        <p class="notice">{email ? (lang === 'es' ? 'El formulario abre tu cliente de correo; tú decides cuándo enviar.' : 'The form opens your email client; you decide when to send.') : t.notice}</p>
+      </div>
+
+      <form id="inquiry" data-email={email || ''} data-labels={JSON.stringify(t.fields)} data-copied={t.copied}>
+        <label>{t.fields.name}<input name="name" required autocomplete="name" maxlength="120" /></label>
+        <label>{t.fields.email}<input name="email" required type="email" autocomplete="email" maxlength="160" /></label>
+        <label>{t.fields.company}<input name="company" required autocomplete="organization" maxlength="120" /></label>
+        <label>
+          {t.fields.industry}
+          <select name="industry" id="industry">
+            <option value="">{labels.choose}</option>
+            {industries.map(industry => <option value={industry.slug}>{industry[lang].name}</option>)}
+            <option value="other">{labels.other}</option>
+          </select>
+        </label>
+        <label>
+          {t.fields.service}
+          <select name="service" required>
+            <option value="">{t.choose}</option>
+            {services.map(service => <option>{service[lang][0]}</option>)}
+            <option>{lang === 'es' ? 'Otro / Por definir' : 'Other / Not sure yet'}</option>
+          </select>
+        </label>
+        <label>{t.fields.challenge}<textarea name="challenge" required rows="5" maxlength="3000"></textarea></label>
+        <button class="button" type="submit">{t.prepare} ↗</button>
+        <div id="result" hidden>
+          <label>{t.preview}<textarea id="prepared" readonly rows="8"></textarea></label>
+          <button class="button" type="button" id="copy">{t.copy}</button>
+          <p id="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#inquiry');
+  const industry = document.querySelector<HTMLSelectElement>('#industry');
+  const prepared = document.querySelector<HTMLTextAreaElement>('#prepared');
+  const result = document.querySelector<HTMLElement>('#result');
+  const status = document.querySelector<HTMLElement>('#status');
+
+  if (form && industry && prepared && result && status) {
+    const requestedIndustry = new URLSearchParams(window.location.search).get('industry');
+    if (Array.from(industry.options).some(option => option.value === requestedIndustry)) {
+      industry.value = requestedIndustry ?? '';
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const labels = JSON.parse(form.dataset.labels || '{}') as Record<string, string>;
+      const fields = new FormData(form);
+      if (industry.value) {
+        fields.set('industry', industry.selectedOptions[0].text);
+      }
+      const message = Object.entries(labels)
+        .filter(([name]) => fields.get(name))
+        .map(([name, label]) => `${label}: ${fields.get(name)}`)
+        .join('\n\n');
+
+      prepared.value = message;
+      result.hidden = false;
+      const email = form.dataset.email;
+      if (email) {
+        const subject = encodeURIComponent('MERPHU — Consultation');
+        window.location.href = `mailto:${email}?subject=${subject}&body=${encodeURIComponent(message)}`;
+      }
+    });
+
+    document.querySelector('#copy')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(prepared.value);
+        status.textContent = form.dataset.copied || '';
+      } catch {
+        prepared.focus();
+        prepared.select();
+      }
+    });
+  }
+</script>
